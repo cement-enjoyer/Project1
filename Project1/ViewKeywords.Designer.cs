@@ -52,7 +52,7 @@
             DeleteButton.TabIndex = 1;
             DeleteButton.Text = "Delete";
             DeleteButton.UseVisualStyleBackColor = true;
-            DeleteButton.Click += DeleteButton_Click;
+            //DeleteButton.Click += DeleteButton_Click;
             // 
             // ViewKeywords
             // 

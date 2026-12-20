@@ -1,10 +1,13 @@
 using Microsoft.Web.WebView2.Core;
 using System.Security.Policy;
+using Microsoft.Data.Sqlite;
+
 namespace Project1
 {
     public partial class Form1 : Form
     {
         private List<string> Keywords = new List<string>();
+        private readonly KeywordRepository repository = KeywordRepository.Instance;
         public Form1()
         {
             InitializeComponent();
@@ -12,18 +15,28 @@ namespace Project1
         }
         private async void MainForm_Load()
         {
-            BackButton.Enabled = false;
-            ForwardButton.Enabled = false;
-
-            await webView.EnsureCoreWebView2Async();
-            webView.CoreWebView2.Navigate("https://duckduckgo.com/");
-
-            webView.CoreWebView2.HistoryChanged += (s, e) =>
+            try
             {
-                BackButton.Enabled = webView.CanGoBack;
-                ForwardButton.Enabled = webView.CanGoForward;
-            };
-            webView.CoreWebView2.NavigationStarting += CoreWebView2_NavigationStarting;
+                BackButton.Enabled = false;
+                ForwardButton.Enabled = false;
+
+                await repository.InitializeAsync();
+
+                Keywords = await repository.GetAllAsync();
+                await webView.EnsureCoreWebView2Async();
+
+                webView.CoreWebView2.Navigate("https://duckduckgo.com/");
+
+                webView.CoreWebView2.HistoryChanged += (s, e) =>
+                {
+                    BackButton.Enabled = webView.CanGoBack;
+                    ForwardButton.Enabled = webView.CanGoForward;
+                };
+                webView.CoreWebView2.NavigationStarting += CoreWebView2_NavigationStarting;
+            }
+            catch (SqliteException ex) {
+                MessageBox.Show("Error in loading database :(", ex.Message);
+            }
         }
 
         private void Toolstrip_ItemClicked(object sender, ToolStripItemClickedEventArgs e)
@@ -98,27 +111,51 @@ namespace Project1
             }
         }
 
-        private void addKeywordsToolStripMenuItem_Click(object sender, EventArgs e)
+        private async void addKeywordsToolStripMenuItem_Click(object sender, EventArgs e)
         {
+
             using (AddKeywords f = new AddKeywords())
             {
                 if (f.ShowDialog() == DialogResult.OK)
                 {
-                    if (f.word.ToString().Length >= 64)
+                    try
                     {
-                        MessageBox.Show("Keyword is too long.");
-                        return;
+                        bool result = await repository.AddAsync(f.word);
+                        if (result)
+                        {
+                            Keywords.Add(f.word);
+                            MessageBox.Show("Keyword added successfully :D");
+                        }
+                        else
+                        {
+                            MessageBox.Show("Word exists already!");
+                        }
                     }
-                    if (!Keywords.Contains(f.word.ToLower().Trim()))
-                    {
-                        Keywords.Add(f.word.ToLower().Trim());
+                    catch {
+                        MessageBox.Show("Failed to add keyword :(");
                     }
-                    else
-                    {
-                        MessageBox.Show("The word already exists");
-                    }
+
                 }
             }
+            //using (AddKeywords f = new AddKeywords())
+            //{
+            //    if (f.ShowDialog() == DialogResult.OK)
+            //    {
+            //        if (f.word.ToString().Length >= 64)
+            //        {
+            //            MessageBox.Show("Keyword is too long.");
+            //            return;
+            //        }
+            //        if (!Keywords.Contains(f.word.ToLower().Trim()))
+            //        {
+            //            Keywords.Add(f.word.ToLower().Trim());
+            //        }
+            //        else
+            //        {
+            //            MessageBox.Show("The word already exists");
+            //        }
+            //    }
+            //}
         }
 
         private void deleteKeywordsToolStripMenuItem_Click(object sender, EventArgs e)
