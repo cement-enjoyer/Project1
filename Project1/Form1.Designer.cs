@@ -35,7 +35,7 @@
             ForwardButton = new ToolStripButton();
             HomeButton = new ToolStripButton();
             GoButton = new ToolStripButton();
-            StripTextBox = new ToolStripTextBox();
+            adressBar = new ToolStripTextBox();
             ((System.ComponentModel.ISupportInitialize)webView).BeginInit();
             Toolstrip.SuspendLayout();
             SuspendLayout();
@@ -53,7 +53,7 @@
             // 
             // Toolstrip
             // 
-            Toolstrip.Items.AddRange(new ToolStripItem[] { BackButton, ForwardButton, HomeButton, GoButton, StripTextBox });
+            Toolstrip.Items.AddRange(new ToolStripItem[] { BackButton, ForwardButton, HomeButton, GoButton, adressBar });
             Toolstrip.Location = new Point(0, 0);
             Toolstrip.Name = "Toolstrip";
             Toolstrip.Size = new Size(976, 25);
@@ -69,6 +69,7 @@
             BackButton.Name = "BackButton";
             BackButton.Size = new Size(23, 22);
             BackButton.Text = "toolStripButton1";
+            BackButton.Click += BackButton_Click;
             // 
             // ForwardButton
             // 
@@ -96,11 +97,12 @@
             GoButton.Name = "GoButton";
             GoButton.Size = new Size(23, 22);
             GoButton.Text = "toolStripButton4";
+            GoButton.Click += GoButton_Click;
             // 
-            // StripTextBox
+            // adressBar
             // 
-            StripTextBox.Name = "StripTextBox";
-            StripTextBox.Size = new Size(300, 25);
+            adressBar.Name = "adressBar";
+            adressBar.Size = new Size(300, 25);
             // 
             // Form1
             // 
@@ -131,6 +133,6 @@
         private ToolStripButton ForwardButton;
         private ToolStripButton HomeButton;
         private ToolStripButton GoButton;
-        private ToolStripTextBox StripTextBox;
+        private ToolStripTextBox adressBar;
     }
 }
