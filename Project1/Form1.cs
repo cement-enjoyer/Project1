@@ -23,6 +23,7 @@ namespace Project1
                 BackButton.Enabled = webView.CanGoBack;
                 ForwardButton.Enabled = webView.CanGoForward;
             };
+            webView.CoreWebView2.NavigationStarting += CoreWebView2_NavigationStarting;
         }
 
         private void Toolstrip_ItemClicked(object sender, ToolStripItemClickedEventArgs e)
@@ -54,13 +55,25 @@ namespace Project1
                 MessageBox.Show("The URL cannot be empty. >:(");
                 return;
             }
-            if (!url.StartsWith("https://", StringComparison.OrdinalIgnoreCase) && !url.StartsWith("http://", StringComparison.OrdinalIgnoreCase))
-            {
-                url = "https://" + url;
-            }
 
-            adressBar.Text = url;
-            webView.CoreWebView2.Navigate(url);
+            //i'm confused
+            //if (!url.StartsWith("https://", StringComparison.OrdinalIgnoreCase) && !url.StartsWith("http://", StringComparison.OrdinalIgnoreCase))
+            //{
+            //    url = "https://" + url;
+            //}
+
+            if (Uri.TryCreate(url, UriKind.Absolute, out Uri uri) &&
+               (uri.Scheme == Uri.UriSchemeHttp ||
+                uri.Scheme == Uri.UriSchemeHttps))
+            {
+                webView.CoreWebView2.Navigate(uri.AbsoluteUri);
+            }
+            else
+            {
+                MessageBox.Show("Add https:// or http:// first!!!");
+            }    
+            //adressBar.Text = url;
+            //webView.CoreWebView2.Navigate(url);
         }
 
         private void HomeButton_Click(object sender, EventArgs e)
@@ -91,9 +104,14 @@ namespace Project1
             {
                 if (f.ShowDialog() == DialogResult.OK)
                 {
-                    if (!Keywords.Contains(f.word))
+                    if (f.word.ToString().Length >= 64)
                     {
-                        Keywords.Add(f.word);
+                        MessageBox.Show("Keyword is too long.");
+                        return;
+                    }
+                    if (!Keywords.Contains(f.word.ToLower().Trim()))
+                    {
+                        Keywords.Add(f.word.ToLower().Trim());
                     }
                     else
                     {
@@ -108,6 +126,20 @@ namespace Project1
             using (ViewKeywords f = new ViewKeywords(Keywords))
             {
                 f.ShowDialog();
+            }
+        }
+
+        private void CoreWebView2_NavigationStarting(object sender, CoreWebView2NavigationStartingEventArgs e)
+        {
+            string url = e.Uri.ToLower();
+            foreach (string keyword in Keywords)
+            {
+                if (url.Contains(keyword.ToLower()))
+                {
+                    MessageBox.Show($"Keyword:'{keyword}' detected >:(.");
+                    e.Cancel = true;
+                    return;
+                }
             }
         }
     }
